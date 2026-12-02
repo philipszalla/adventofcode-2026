@@ -1,5 +1,6 @@
 mod common;
 mod day1;
+mod day2;
 
 use std::{io, time::Instant};
 
@@ -9,6 +10,7 @@ fn main() {
     let puzzles: Vec<Box<dyn crate::common::Puzzle>> = vec![
         Box::from(crate::day1::Part1 {}),
         Box::from(crate::day1::Part2 {}),
+        Box::from(crate::day2::Part1 {}),
     ];
 
     let mut option = 0;
