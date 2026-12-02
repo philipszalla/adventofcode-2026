@@ -6,7 +6,10 @@ use std::{io, time::Instant};
 fn main() {
     println!("Implemented puzzles:");
 
-    let puzzles: Vec<Box<dyn crate::common::Puzzle>> = vec![Box::from(crate::day1::Day1 {})];
+    let puzzles: Vec<Box<dyn crate::common::Puzzle>> = vec![
+        Box::from(crate::day1::Part1 {}),
+        Box::from(crate::day1::Part2 {}),
+    ];
 
     let mut option = 0;
     for puzzle in &puzzles {
