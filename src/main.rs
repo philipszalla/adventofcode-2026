@@ -11,6 +11,7 @@ fn main() {
         Box::from(crate::day1::Part1 {}),
         Box::from(crate::day1::Part2 {}),
         Box::from(crate::day2::Part1 {}),
+        Box::from(crate::day2::Part2 {}),
     ];
 
     let mut option = 0;
