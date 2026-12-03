@@ -24,7 +24,8 @@ impl Puzzle for Part2 {
             let mut x = 0;
             for char in line.chars() {
                 if '#' == char {
-                    trees.push(Point { x, y });
+                    let point = Point { x, y };
+                    trees.push(point);
                 }
 
                 x += 1;
@@ -34,7 +35,7 @@ impl Puzzle for Part2 {
         }
 
         // find all edges
-        let mut edges = HashMap::with_capacity(trees.len() * 2);
+        let mut edges = HashMap::with_capacity(trees.len() * trees.len());
         for p1 in &trees {
             for p2 in &trees {
                 if p1 == p2 {
@@ -55,14 +56,28 @@ impl Puzzle for Part2 {
             }
         }
 
-        let mut squares = HashSet::new();
+        // Because vectors are checked clockwise, Point+Vector is a unique identifier
+        let mut p_v = HashSet::with_capacity(edges.len() / 4);
 
         // Search for squares
         let mut count: u64 = 0;
         for p1 in &trees {
-            // first edge
+            if p1.x == 140 || p1.y == 140 {
+                continue;
+            }
+
             let edges1 = edges.get(p1).expect("Tree 1 not found");
             'edges1: for edge1 in edges1 {
+                // Because vectors are checked clockwise,
+                // only vectors in right or right-bottom direction need to be checked
+                if !(edge1.delta_x > 0 && edge1.delta_y >= 0) {
+                    continue;
+                }
+
+                if p_v.contains(&(*p1, *edge1)) {
+                    continue;
+                }
+
                 let p2 = Point {
                     x: p1.x + edge1.delta_x,
                     y: p1.y + edge1.delta_y,
@@ -96,15 +111,9 @@ impl Puzzle for Part2 {
                                 continue;
                             }
 
-                            let square = Square {
-                                p1: *p1,
-                                p2,
-                                p3,
-                                p4,
-                            };
-                            if squares.insert(square) {
-                                count += 1;
-                            }
+                            count += 1;
+                            p_v.insert((*p1, *edge1));
+
                             continue 'edges1;
                         }
                     }
@@ -156,73 +165,27 @@ impl Vector {
         self.delta_x == other.delta_y && self.delta_y == other.delta_x * -1
     }
 }
-
-struct Square {
-    p1: Point,
-    p2: Point,
-    p3: Point,
-    p4: Point,
-}
-impl Square {
-    fn sorted_points(&self) -> Vec<Point> {
-        let mut points = vec![self.p1, self.p2, self.p3, self.p4];
-        points.sort_by(|a, b| match a.x.cmp(&b.x) {
-            std::cmp::Ordering::Equal => a.y.cmp(&b.y),
-            std::cmp::Ordering::Greater => std::cmp::Ordering::Greater,
-            std::cmp::Ordering::Less => std::cmp::Ordering::Less,
-        });
-
-        points
-    }
-}
-impl PartialEq for Square {
+impl PartialEq for Vector {
     fn eq(&self, other: &Self) -> bool {
-        let self_points = self.sorted_points();
-        let other_points = other.sorted_points();
-
-        for i in 0..4 {
-            let self_point = self_points[i];
-            let other_point = other_points[i];
-            if self_point != other_point {
-                return false;
-            }
-        }
-
-        true
+        self.delta_x == other.delta_x && self.delta_y == other.delta_y
     }
 }
-impl Eq for Square {}
-impl Hash for Square {
+impl Eq for Vector {}
+impl Hash for Vector {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        let points = self.sorted_points();
-
-        for point in points {
-            point.hash(state);
-        }
+        self.delta_x.hash(state);
+        self.delta_y.hash(state);
     }
 }
-impl Clone for Square {
+impl Clone for Vector {
     fn clone(&self) -> Self {
         Self {
-            p1: self.p1.clone(),
-            p2: self.p2.clone(),
-            p3: self.p3.clone(),
-            p4: self.p4.clone(),
+            delta_x: self.delta_x,
+            delta_y: self.delta_y,
         }
     }
 }
-impl Copy for Square {}
-impl Display for Square {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let points = self.sorted_points();
-
-        write!(
-            f,
-            "P1 {} P2 {} P3 {} P4 {}",
-            points[0], points[1], points[2], points[3]
-        )
-    }
-}
+impl Copy for Vector {}
 
 #[cfg(test)]
 mod tests {
