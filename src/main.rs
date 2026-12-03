@@ -4,11 +4,9 @@ mod day2;
 mod day3;
 mod day3_2;
 
-use std::{io, time::Instant};
+use std::{env, io, time::Instant};
 
 fn main() {
-    println!("Implemented puzzles:");
-
     let puzzles: Vec<Box<dyn crate::common::Puzzle>> = vec![
         Box::from(crate::day1::Part1 {}),
         Box::from(crate::day1::Part2 {}),
@@ -18,24 +16,10 @@ fn main() {
         Box::from(crate::day3_2::Part2 {}),
     ];
 
-    let mut option = 0;
-    for puzzle in &puzzles {
-        option += 1;
-        println!("[{:2}] {}", option, puzzle);
-    }
+    let option = get_option(&puzzles);
+    let puzzle = puzzles.get(option - 1).expect("Option not found!");
 
-    println!("\nPlease enter your option: ");
-
-    let mut selected = String::new();
-    io::stdin()
-        .read_line(&mut selected)
-        .expect("Failed to read option");
-
-    let selected: usize = selected.trim().parse().expect("Please type a number!");
-
-    let puzzle = puzzles.get(selected - 1).expect("Option not found!");
-
-    println!();
+    println!("Running: {}", puzzle);
 
     let input = puzzle.get_input();
 
@@ -51,4 +35,36 @@ fn main() {
         elapsed_time.subsec_micros() - (elapsed_time.subsec_millis() * 1_000),
         elapsed_time.subsec_nanos() - (elapsed_time.subsec_micros() * 1_000)
     );
+}
+
+fn get_option(puzzles: &[Box<dyn crate::common::Puzzle>]) -> usize {
+    let arg = env::args().nth(1);
+    match arg {
+        Some(string) => match string.trim().parse::<usize>() {
+            Ok(option) => return option,
+            Err(_) => println!("Unable to read argument: {}", string),
+        },
+        _ => (),
+    }
+
+    println!("Implemented puzzles:");
+
+    let mut index = 0;
+    for puzzle in puzzles {
+        index += 1;
+        println!("[{:2}] {}", index, puzzle);
+    }
+
+    println!("\nPlease enter your option: ");
+
+    let mut selected = String::new();
+    io::stdin()
+        .read_line(&mut selected)
+        .expect("Failed to read option");
+
+    let selected: usize = selected.trim().parse().expect("Please type a number!");
+
+    println!();
+
+    selected
 }
