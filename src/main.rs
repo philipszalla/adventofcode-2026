@@ -1,6 +1,7 @@
 mod common;
 mod day1;
 mod day2;
+mod day3;
 
 use std::{io, time::Instant};
 
@@ -12,6 +13,7 @@ fn main() {
         Box::from(crate::day1::Part2 {}),
         Box::from(crate::day2::Part1 {}),
         Box::from(crate::day2::Part2 {}),
+        Box::from(crate::day3::Part1 {}),
     ];
 
     let mut option = 0;
