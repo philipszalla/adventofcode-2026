@@ -47,12 +47,6 @@ impl Puzzle for Part2 {
                     delta_x: p2.x - p1.x,
                     delta_y: p2.y - p1.y,
                 });
-
-                let edge_vec: &mut Vec<Vector> = edges.entry(*p2).or_insert(Vec::new());
-                edge_vec.push(Vector {
-                    delta_x: p1.x - p2.x,
-                    delta_y: p1.y - p2.y,
-                });
             }
         }
 
