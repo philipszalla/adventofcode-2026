@@ -16,16 +16,36 @@ impl Puzzle for Part1 {
         let mut result: u64 = 0;
 
         for line in puzzle.lines() {
-            result += process_line(line);
+            result += try_patterns(line, "");
         }
 
         result
     }
 }
 
-fn generate_patterns<'a>(line: &str, all: &mut Vec<&'a str>, current: &'a str) {
+pub struct Part2 {}
+impl Puzzle for Part2 {
+    fn get_day(&self) -> usize {
+        4
+    }
+    fn get_part(&self) -> usize {
+        2
+    }
+
+    fn solve(&self, puzzle: &str) -> u64 {
+        let mut lines = String::with_capacity(puzzle.len());
+
+        for line in puzzle.lines() {
+            lines.push_str(line);
+        }
+
+        try_patterns(&lines, "")
+    }
+}
+
+fn try_patterns(line: &str, current: &str) -> u64 {
     if line.len() == current.len() {
-        return;
+        return line.len() as u64;
     }
 
     let next_char = line
@@ -37,37 +57,29 @@ fn generate_patterns<'a>(line: &str, all: &mut Vec<&'a str>, current: &'a str) {
         let mut pattern = String::from(current);
         pattern.push(next_char);
 
-        let new = pattern.leak();
-        all.push(new);
-        generate_patterns(line, all, new);
-        return;
+        if pattern_works(line, &pattern) {
+            return pattern.len() as u64;
+        }
+
+        return try_patterns(line, &pattern);
     }
 
+    let mut lowest = line.len() as u64;
     for char in ALPHABET.chars() {
         let mut pattern = String::from(current);
         pattern.push(char);
 
-        let new = pattern.leak();
-        all.push(new);
-
-        generate_patterns(line, all, new);
-    }
-}
-
-fn process_line(line: &str) -> u64 {
-    let mut patterns: Vec<&str> = Vec::with_capacity(2000);
-    generate_patterns(line, &mut patterns, "");
-    patterns.sort_by(|a, b| a.len().cmp(&b.len()));
-
-    for pattern in patterns {
-        if !pattern_works(line, pattern) {
-            continue;
+        if pattern_works(line, &pattern) {
+            return pattern.len() as u64;
         }
 
-        return pattern.len() as u64;
+        let maybe_lowest = try_patterns(line, &pattern);
+        if maybe_lowest < lowest {
+            lowest = maybe_lowest;
+        }
     }
 
-    panic!("No pattern found {}", line);
+    lowest
 }
 
 fn pattern_works(line: &str, pattern: &str) -> bool {
@@ -124,6 +136,29 @@ o??v???y
 ??bg?v??
 ??b?????
 ???",
+        );
+        assert_eq!(16, answer);
+    }
+
+    #[test]
+    fn example_part2() {
+        let puzzle = Part2 {};
+
+        let answer = puzzle.solve(
+            "rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r",
         );
         assert_eq!(16, answer);
     }
