@@ -16,7 +16,7 @@ impl Puzzle for Part1 {
         let mut result: u64 = 0;
 
         for line in puzzle.lines() {
-            result += try_patterns(line, "");
+            result += try_patterns(line);
         }
 
         result
@@ -39,58 +39,70 @@ impl Puzzle for Part2 {
             lines.push_str(line);
         }
 
-        try_patterns(&lines, "")
+        try_patterns(&lines)
     }
 }
 
-fn try_patterns(line: &str, current: &str) -> u64 {
-    if line.len() == current.len() {
-        return line.len() as u64;
-    }
+fn try_patterns(line_str: &str) -> u64 {
+    let line: Vec<_> = line_str.chars().collect();
+    let mut pattern = Vec::with_capacity(line.len());
 
-    let next_char = line
-        .chars()
-        .nth(current.len())
-        .expect("Pattern longer than line");
+    let mut randoms = Vec::with_capacity(line.len());
 
-    if next_char != '?' {
-        let mut pattern = String::from(current);
-        pattern.push(next_char);
+    println!("line length: {}", line.len());
 
-        if pattern_works(line, &pattern) {
-            return pattern.len() as u64;
-        }
+    for i in 0..line.len() {
+        println!("pattern length: {}", i + 1);
 
-        return try_patterns(line, &pattern);
-    }
-
-    let mut lowest = line.len() as u64;
-    for char in ALPHABET.chars() {
-        let mut pattern = String::from(current);
+        let char = *line.get(i).expect("Line index out of bound");
         pattern.push(char);
 
-        if pattern_works(line, &pattern) {
-            return pattern.len() as u64;
+        if char == '?' {
+            randoms.push(i);
         }
 
-        let maybe_lowest = try_patterns(line, &pattern);
-        if maybe_lowest < lowest {
-            lowest = maybe_lowest;
+        if randoms.len() == 0 {
+            if pattern_works(&line, &pattern) {
+                return (i + 1) as u64;
+            }
+        } else {
+            let combinations = ALPHABET
+                .len()
+                .pow((randoms.len() as i32).try_into().unwrap());
+
+            for c in 0..combinations {
+                for r in 0..randoms.len() {
+                    let random_char_index =
+                        (c / ALPHABET.len().pow((r as i32).try_into().unwrap())) % ALPHABET.len();
+
+                    let random_char = ALPHABET
+                        .chars()
+                        .nth(random_char_index)
+                        .expect("ALPHABET index out of bound");
+                    let random = randoms.get(r).expect("randoms index out of bound");
+
+                    let char = pattern
+                        .get_mut(*random)
+                        .expect("Pattern index out of bound");
+                    *char = random_char;
+                }
+
+                if pattern_works(&line, &pattern) {
+                    return (i + 1) as u64;
+                }
+            }
         }
     }
 
-    lowest
+    panic!("Found no pattern for: {}", line_str)
 }
 
-fn pattern_works(line: &str, pattern: &str) -> bool {
+fn pattern_works(line: &[char], pattern: &[char]) -> bool {
     let cost = pattern.len();
     'delta: for delta in 0..cost {
         for i in 0..line.len() {
-            let char = line.chars().nth(i).expect("Line index out of bound");
-            let pattern_char = pattern
-                .chars()
-                .nth((delta + i) % cost)
-                .expect("Pattern index out of bound");
+            let char = line[i];
+            let pattern_char = pattern[(delta + i) % cost];
 
             if char != '?' && char != pattern_char {
                 continue 'delta;
