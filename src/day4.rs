@@ -1,7 +1,5 @@
 use crate::common::Puzzle;
 
-const ALPHABET: &str = "roygbv";
-
 pub struct Part1 {}
 impl Puzzle for Part1 {
     fn get_day(&self) -> usize {
@@ -32,6 +30,9 @@ impl Puzzle for Part2 {
         2
     }
 
+    // pre compute patterns: interrupted unit test at 30+GB RAM
+    // recursion, too slow
+    // iteration, too slow
     fn solve(&self, puzzle: &str) -> u64 {
         let mut lines = String::with_capacity(puzzle.len());
 
@@ -43,76 +44,34 @@ impl Puzzle for Part2 {
     }
 }
 
-fn try_patterns(line_str: &str) -> u64 {
-    let line: Vec<_> = line_str.chars().collect();
-    let mut pattern = Vec::with_capacity(line.len());
+fn try_patterns(line: &str) -> u64 {
+    'i: for i in 1..line.len() {
+        for j in 0..i {
+            let mut char = '?';
 
-    let mut randoms = Vec::with_capacity(line.len());
+            let mut k: usize = j;
+            while k < line.len() {
+                let current = line.chars().nth(k).expect("Line index out of range");
+                k += i;
 
-    println!("line length: {}", line.len());
-
-    for i in 0..line.len() {
-        println!("pattern length: {}", i + 1);
-
-        let char = *line.get(i).expect("Line index out of bound");
-        pattern.push(char);
-
-        if char == '?' {
-            randoms.push(i);
-        }
-
-        if randoms.len() == 0 {
-            if pattern_works(&line, &pattern) {
-                return (i + 1) as u64;
-            }
-        } else {
-            let combinations = ALPHABET
-                .len()
-                .pow((randoms.len() as i32).try_into().unwrap());
-
-            for c in 0..combinations {
-                for r in 0..randoms.len() {
-                    let random_char_index =
-                        (c / ALPHABET.len().pow((r as i32).try_into().unwrap())) % ALPHABET.len();
-
-                    let random_char = ALPHABET
-                        .chars()
-                        .nth(random_char_index)
-                        .expect("ALPHABET index out of bound");
-                    let random = randoms.get(r).expect("randoms index out of bound");
-
-                    let char = pattern
-                        .get_mut(*random)
-                        .expect("Pattern index out of bound");
-                    *char = random_char;
+                if current == '?' {
+                    continue;
                 }
 
-                if pattern_works(&line, &pattern) {
-                    return (i + 1) as u64;
+                if char == '?' {
+                    char = current;
+                }
+
+                if char != current {
+                    continue 'i;
                 }
             }
         }
+
+        return i as u64;
     }
 
-    panic!("Found no pattern for: {}", line_str)
-}
-
-fn pattern_works(line: &[char], pattern: &[char]) -> bool {
-    let cost = pattern.len();
-    'delta: for delta in 0..cost {
-        for i in 0..line.len() {
-            let char = line[i];
-            let pattern_char = pattern[(delta + i) % cost];
-
-            if char != '?' && char != pattern_char {
-                continue 'delta;
-            }
-        }
-
-        return true;
-    }
-
-    false
+    line.len() as u64
 }
 
 #[cfg(test)]
