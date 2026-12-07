@@ -20,6 +20,7 @@ fn main() {
         Box::from(crate::day4::Part1 {}),
         Box::from(crate::day4::Part2 {}),
         Box::from(crate::day5::Part1 {}),
+        Box::from(crate::day5::Part2 {}),
         Box::from(crate::day6::Part1 {}),
     ];
 
