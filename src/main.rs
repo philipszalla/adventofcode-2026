@@ -8,6 +8,7 @@ mod day5;
 mod day6;
 mod day7;
 mod day9;
+mod day10;
 
 use std::{env, io, time::Instant};
 
@@ -26,6 +27,7 @@ fn main() {
         Box::from(crate::day6::Part1 {}),
         Box::from(crate::day7::Part1 {}),
         Box::from(crate::day9::Part1 {}),
+        Box::from(crate::day10::Part1 {}),
     ];
 
     let option = get_option(&puzzles);
