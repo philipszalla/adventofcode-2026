@@ -123,20 +123,20 @@ impl Puzzle for Part1 {
     }
 }
 
-fn print_map(map: &Vec<u16>, size: usize) {
-    for y in 0..size {
-        for x in 0..size {
-            print!("{}", map[y * size + x]);
-            if x != size - 1 {
-                print!("--")
-            }
-        }
-        print!("\n");
-        if y != size - 1 {
-            println!("{}|", "|  ".repeat(size - 1))
-        }
-    }
-}
+// fn print_map(map: &Vec<u16>, size: usize) {
+//     for y in 0..size {
+//         for x in 0..size {
+//             print!("{}", map[y * size + x]);
+//             if x != size - 1 {
+//                 print!("--")
+//             }
+//         }
+//         print!("\n");
+//         if y != size - 1 {
+//             println!("{}|", "|  ".repeat(size - 1))
+//         }
+//     }
+// }
 
 #[cfg(test)]
 mod tests {
