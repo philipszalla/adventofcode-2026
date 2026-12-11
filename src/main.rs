@@ -28,6 +28,7 @@ fn main() {
         Box::from(crate::day7::Part1 {}),
         Box::from(crate::day9::Part1 {}),
         Box::from(crate::day10::Part1 {}),
+        Box::from(crate::day10::Part2 {}),
     ];
 
     let option = get_option(&puzzles);
